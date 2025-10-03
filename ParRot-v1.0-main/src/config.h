@@ -20,14 +20,14 @@ enum
   RID_KEYBOARD = 30,
 };
 
-extern uint8_t const desc_hid_report[]; // Descriptor for Parrot Device
+extern uint8_t const desc_hid_report[]; // Descriptor for keyboard
 
 extern Adafruit_USBD_HID usb_hid;
 
 extern uint8_t app_layer[3][3][2][15];
 
 extern unsigned int dpi_pre[3][3];
-extern volatile int dpi_set;
+extern volatile int dpi_set; // DPIの設定(0:0.5倍, 1:1倍, 2:2倍)
 extern volatile int prev_dpi;
 
 extern Adafruit_SSD1306 display;
@@ -50,10 +50,9 @@ extern volatile bool z_only;
 extern volatile bool x_only_hold;
 extern volatile bool y_only_hold;
 extern volatile bool z_only_hold;
-
-extern bool x_frag;
-extern bool y_frag;
-extern bool z_frag;
+extern bool x_flag;
+extern bool y_flag;
+extern bool z_flag;
 
 extern volatile bool isx_only;
 extern volatile bool isy_only;

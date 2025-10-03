@@ -1,17 +1,4 @@
-/*
-このプログラムは、オープンソースハードウェア「Parrot」のファームウェアです。
-Parrotは、MITOUプロジェクトの一環として開発された、3Dマウスとしての機能を持つマウスです。
-ファームウェアの詳細については、以下のURLを参照してください。
-
-ファームウェアの実行時には、以下のライブラリが必要です。
-- Adafruit_TinyUSB
-- PMW3360
-- SSD1306
-- Adafruit_NeoPixel
-- Adafruit_GFX
-使用時にはこのプログラムをArduino IDEでビルドし、Parrotに書き込んでください。
-*/
-
+// VID=0x239A PID=0xCAFE
 
 #include "Adafruit_TinyUSB.h"
 #include <PMW3360.h>
@@ -35,9 +22,9 @@ volatile bool z_only = false; // Z軸固定(trueで固定)
 volatile bool x_only_hold = false; // X軸固定(trueで固定)
 volatile bool y_only_hold = false; // Y軸固定(trueで固定)
 volatile bool z_only_hold = false; // Z軸固定(trueで固定)
-bool x_frag = false;
-bool y_frag = false;
-bool z_frag = false;
+bool x_flag = false;
+bool y_flag = false;
+bool z_flag = false;
 
 bool x_reverse[3] = {false, false, false};
 bool y_reverse[3] = {false, false, false};
@@ -117,12 +104,12 @@ void loop()
       usb_hid.keyboardRelease(RID_KEYBOARD);
       mode=pre_devmode;
       current_layer=prev_layer;
-      x_frag = false;
-      y_frag = false;
-      z_frag = false;
-      isx_only = x_frag;
-      isy_only = y_frag;
-      isz_only = z_frag;
+      x_flag = false;
+      y_flag = false;
+      z_flag = false;
+      isx_only = x_flag;
+      isy_only = y_flag;
+      isz_only = z_flag;
       if (x_only == true)
       {
         isx_only = true;

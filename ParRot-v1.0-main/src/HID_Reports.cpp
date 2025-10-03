@@ -76,9 +76,11 @@ void _3DReport_()
   }
 }
 
+// ...existing code...
 void key_report()
 {
   uint8_t pre_mod = 0;
+  uint8_t pre_keycode = 0;
   bool disable[M_COL + E_COL][M_ROW] = {false};
   for (int j = 0; j < M_COL + E_COL; j++)
   {
@@ -87,35 +89,41 @@ void key_report()
       if (SW[j][i])
       {
         pre_mod = app_layer[current_app][prev_layer][0][j * M_ROW + i];
+        pre_keycode = app_layer[current_app][prev_layer][1][j * M_ROW + i];
         Serial.print(pre_mod);
         switch (pre_mod)
         {
-        case LAYER1:
-          if (prev_SW[j][i] == 0)
+        case LAYER:
+          switch (pre_keycode)
           {
-            prev_layer = current_layer;
-            current_layer = 0;
+          case LAYER1:
+            if (prev_SW[j][i] == 0)
+            {
+              prev_layer = current_layer;
+              current_layer = 0;
+            }
+            disable[j][i] = true;
+            Serial.println("Disable");
+            break;
+          case LAYER2:
+            if (prev_SW[j][i] == 0)
+            {
+              prev_layer = current_layer;
+              current_layer = 1;
+            }
+            disable[j][i] = true;
+            Serial.println("Disable");
+            break;
+          case LAYER3:
+            if (prev_SW[j][i] == 0)
+            {
+              prev_layer = current_layer;
+              current_layer = 2;
+            }
+            disable[j][i] = true;
+            Serial.println("Disable");
+            break;
           }
-          disable[j][i] = true;
-          Serial.println("Disable");
-          break;
-        case LAYER2:
-          if (prev_SW[j][i] == 0)
-          {
-            prev_layer = current_layer;
-            current_layer = 1;
-          }
-          disable[j][i] = true;
-          Serial.println("Disable");
-          break;
-        case LAYER3:
-          if (prev_SW[j][i] == 0)
-          {
-            prev_layer = current_layer;
-            current_layer = 2;
-          }
-          disable[j][i] = true;
-          Serial.println("Disable");
           break;
         }
       }
@@ -124,116 +132,154 @@ void key_report()
   int k = 0;
   uint8_t mod = 0;
   uint8_t keycode[12] = {0};
-  x_frag = false;
-  y_frag = false;
-  z_frag = false;
+  x_flag = false;
+  y_flag = false;
+  z_flag = false;
   for (int j = 0; j < M_COL + E_COL; j++)
   {
     for (int i = 0; i < M_ROW; i++)
     {
       mod = app_layer[current_app][current_layer][0][k];
+      keycode[0] = app_layer[current_app][current_layer][1][k];
       if (!disable[j][i])
       {
         switch (mod)
         {
         case SWITCH:
-          if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+          if (keycode[0] == SWITCH_TOGGLE)
           {
-            mode = !mode;
-            pre_devmode = mode;
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              mode = !mode;
+              pre_devmode = mode;
+            }
+            Serial.println(prev_SW[j][i]);
           }
-          Serial.println(prev_SW[j][i]);
-          break;
-        case SWITCH_HOLD:
-          if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+          else if (keycode[0] == SWITCH_MOMENTARY)
           {
-            pre_devmode = mode;
-            mode = !mode;
-          }
-          break;
-        case X_ONLY:
-          if (prev_SW[j][i] == 0 && SW[j][i] == 1)
-          {
-            if (y_only)
-              y_only = false;
-            if (z_only)
-              z_only = false;
-            x_only = !x_only;
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              pre_devmode = mode;
+              mode = !mode;
+            }
           }
           break;
-        case Y_ONLY:
-          if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+        case AXIS_ONLY:
+          switch (keycode[0])
           {
-            if (x_only)
-              x_only = false;
-            if (z_only)
-              z_only = false;
-            y_only = !y_only;
-          }
-          break;
-        case Z_ONLY:
-          if (prev_SW[j][i] == 0 && SW[j][i] == 1)
-          {
-            if (x_only)
-              x_only = false;
-            if (y_only)
-              y_only = false;
-            z_only = !z_only;
-          }
-          break;
-        case X_ONLY_HOLD:
-          if (SW[j][i] == 1)
-          {
-            x_only_hold = true;
-            x_frag = true;
-          }
-          break;
-        case Y_ONLY_HOLD:
-          if (SW[j][i] == 1)
-          {
-            y_only_hold = true;
-            y_frag = true;
-          }
-          break;
-        case Z_ONLY_HOLD:
-          if (SW[j][i] == 1)
-          {
-            z_only_hold = true;
-            z_frag = true;
+          case X_ONLY_TOGGLE:
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              if (y_only) y_only = false;
+              if (z_only) z_only = false;
+              x_only = !x_only;
+            }
+            break;
+          case Y_ONLY_TOGGLE:
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              if (x_only) x_only = false;
+              if (z_only) z_only = false;
+              y_only = !y_only;
+            }
+            break;
+          case Z_ONLY_TOGGLE:
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              if (x_only) x_only = false;
+              if (y_only) y_only = false;
+              z_only = !z_only;
+            }
+            break;
+          case X_ONLY_MOMENTARY:
+            if (SW[j][i] == 1)
+            {
+              x_only_hold = true;
+              x_flag = true;
+            }
+            break;
+          case Y_ONLY_MOMENTARY:
+            if (SW[j][i] == 1)
+            {
+              y_only_hold = true;
+              y_flag = true;
+            }
+            break;
+          case Z_ONLY_MOMENTARY:
+            if (SW[j][i] == 1)
+            {
+              z_only_hold = true;
+              z_flag = true;
+            }
+            break;
           }
           break;
         case DPI:
-          if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+          if (keycode[0] == DPI_CYCLE)
           {
-            dpi_set++;
-            if (dpi_set > 2)
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              dpi_set++;
+              if (dpi_set > 2)
+                dpi_set = 0;
+            }
+          }else if (keycode[0] == DPI_SLOT1)
+          {
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
               dpi_set = 0;
-          }
-          break;
-        case RAYER:
-          if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            }
+          }else if (keycode[0] == DPI_SLOT2)
           {
-            current_layer++;
-            Serial.print("LAYERCHANGE");
-            if (current_layer > 2)
-              current_layer = 0;
-            prev_layer = current_layer;
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              dpi_set = 1;
+            }
+          }else if (keycode[0] == DPI_SLOT3)
+          {
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              dpi_set = 2;
+            }
           }
           break;
 
-        case APLICATION:
+        case LAYER:
+          if (keycode[0] == LAYER_CYCLE)
+          {
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              current_layer++;
+              Serial.print("LAYERCHANGE");
+              if (current_layer > 2)
+                current_layer = 0;
+              prev_layer = current_layer;
+            }
+          }
+          break;
+        case APPLICATION:
+          if (keycode[0] == APP_CYCLE)
+          {
+            if (prev_SW[j][i] == 0 && SW[j][i] == 1)
+            {
+              current_app++;
+              Serial.print("APPCHANGE");
+              if (current_app > 2)
+                current_app = 0;
+            }
+          }
+          break;
+        case SHORTCUT_CODE:
           if (prev_SW[j][i] == 0 && SW[j][i] == 1)
           {
-            current_app++;
-            Serial.print("APPCHANGE");
-            if (current_app > 2)
-              current_app = 0;
+            Serial.print("SHORTCUT:");
+            Serial.println(keycode[0]);
+            usb_hid.sendReport(0x60, keycode,sizeof(keycode));
           }
           break;
         default:
           if (SW[j][i])
           {
-            keycode[0] = app_layer[current_app][current_layer][1][k];
             usb_hid.keyboardReport(RID_KEYBOARD, mod, keycode);
             Serial.print("63 send key:");
             Serial.print(keycode[0]);
@@ -253,9 +299,9 @@ void key_report()
     }
   }
   // pre_mode=mode;
-  isx_only = x_frag;
-  isy_only = y_frag;
-  isz_only = z_frag;
+  isx_only = x_flag;
+  isy_only = y_flag;
+  isz_only = z_flag;
   if (x_only == true)
   {
     isx_only = true;
@@ -269,6 +315,7 @@ void key_report()
     isz_only = true;
   }
 }
+// ...existing code...
 
 void set_report_callback(uint8_t report_id, hid_report_type_t report_type, uint8_t const *in_data, uint16_t bufsize)
 {
@@ -289,7 +336,7 @@ void set_report_callback(uint8_t report_id, hid_report_type_t report_type, uint8
   {
     switch (in_data[0])
     {
-    case 0x03:
+    case SET_APPCONFIG:
     {
       int set_app = in_data[1];
       x_reverse[set_app] = in_data[2];
@@ -298,14 +345,21 @@ void set_report_callback(uint8_t report_id, hid_report_type_t report_type, uint8
       x_parallel_reverse[set_app] = in_data[5];
       y_parallel_reverse[set_app] = in_data[6];
       z_parallel_reverse[set_app] = in_data[7];
-      dpi_pre[set_app][0] = in_data[9] + in_data[8] * 256;
-      dpi_pre[set_app][1] = in_data[11] + in_data[10] * 256;
-      dpi_pre[set_app][2] = in_data[13] + in_data[12] * 256;
+      dpi_pre[set_app][0] = in_data[9]*256 + in_data[8];
+      dpi_pre[set_app][1] = in_data[11]*256 + in_data[10];
+      dpi_pre[set_app][2] = in_data[13]*256 + in_data[12];
       isLED[set_app] = in_data[14];
       eeprom_datawrite(in_data, bufsize, set_app, 0, 0, 1);
+      Serial.println("Set Config:");
+      for (int i = 0; i < bufsize; i++)
+      {
+        Serial.print(in_data[i]);
+        Serial.print("\t");
+      }
+      Serial.println(" ");
       break;
     }
-    case 0x04:
+    case SET_APPNAME:
     {
       int set_app = in_data[1];
       app_name[set_app] = "";
@@ -321,7 +375,7 @@ void set_report_callback(uint8_t report_id, hid_report_type_t report_type, uint8
       break;
     }
 
-    case 0x05:
+    case SET_KEYCODE:
     {
       int set_app = in_data[1];
       int set_layer = in_data[2];
