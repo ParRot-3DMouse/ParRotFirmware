@@ -60,7 +60,7 @@ Arduino IDEでダウンロードしたソースコードを開き、ビルド（
 
 Fusionはアドインを利用して対応する形になります。詳細は以下のURLで確認ください。
 
-    近日公開
+    https://github.com/ParRot-3DMouse/ParRot_Fusion
 
 また、Unityでは現在ゲームコントローラーとして利用可能です（利用方法の詳細も近日公開予定となっています）。
 
