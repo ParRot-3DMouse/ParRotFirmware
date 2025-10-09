@@ -85,5 +85,5 @@ Fusionはアドインを利用して対応する形になります。詳細は�
   
   Blenderの設定でコントローラーを反転していませんか？現在このデバイスは「Edit」→「Preference」の「Input」→「NDOF」Invert Axis PanとOrbitを全部青色にした状態で設計しています。状況に応じて設計を変更してください。
 
-
+その他トラブルがありましたらdiscord,Issueなどでご連絡お願いします
 
