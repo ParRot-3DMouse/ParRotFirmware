@@ -74,5 +74,36 @@
         HID_REPORT_SIZE(8),                                 \
         HID_REPORT_COUNT(63),                               \
         HID_OUTPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE), \
+        HID_REPORT_ID(31)                                   \
+            HID_USAGE_PAGE_N(HID_USAGE_PAGE_VENDOR, 2),     \
+        HID_USAGE(0x02),                                    \
+        HID_LOGICAL_MIN(0x00),                              \
+        HID_LOGICAL_MAX_N(0xff, 2),                         \
+        HID_REPORT_SIZE(8),                                 \
+        HID_REPORT_COUNT(63),                               \
+        HID_INPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE), \
+        HID_REPORT_ID(0x60)                                   \
+            HID_USAGE_PAGE_N(HID_USAGE_PAGE_VENDOR, 2),     \
+        HID_USAGE(0x02),                                    \
+        HID_LOGICAL_MIN(0x00),                              \
+        HID_LOGICAL_MAX_N(0xff, 2),                         \
+        HID_REPORT_SIZE(8),                                 \
+        HID_REPORT_COUNT(12),                               \
+        HID_OUTPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE), \
+        HID_REPORT_ID(0x60)                                   \
+            HID_USAGE_PAGE_N(HID_USAGE_PAGE_VENDOR, 2),     \
+        HID_USAGE(0x02),                                    \
+        HID_LOGICAL_MIN(0x00),                              \
+        HID_LOGICAL_MAX_N(0xff, 2),                         \
+        HID_REPORT_SIZE(8),                                 \
+        HID_REPORT_COUNT(12),                               \
+        HID_INPUT(HID_DATA | HID_VARIABLE | HID_ABSOLUTE), \
         HID_COLLECTION_END,                                 \
         HID_COLLECTION_END
+
+
+// Descriptor for 3D mouse
+// parrotnest用の通信IDは31(0x1F)
+// キーボード用の通信IDは30(0x1E)config.hで定義
+// ショートカット用通信IDは0x60(96)
+// 今後可読性向上のためにすべてconfig.hにおいて定義する予定
